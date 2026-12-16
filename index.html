@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chuck's Ridiculous Fishing Trip</title>
+
+    <style>
+      :root {
+        --ink: #1a1817;
+        --boat-wood: #c86d51;
+        --boat-trim: #f4a261;
+        --boat-dark: #7f3b26;
+        --water-top: rgba(33, 158, 188, 0.85);
+        --water-deep: #023047;
+        --accent: #e63946;
+        --gold: #ffb703;
+      }
+
+      * {
+        box-sizing: border-box;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        font-family: "Fredoka", sans-serif;
+        background: linear-gradient(
+          180deg,
+          #ff9f1c 0%,
+          #ffd166 32%,
+          #a8dadc 68%
+        );
+        display: flex;
+        flex-direction: column;
+        color: var(--ink);
+      }
+
+      header {
+        position: relative;
+        z-index: 30;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 24px;
+        background: #fffdf7;
+        border-bottom: 4px solid var(--ink);
+        box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .title-box h1 {
+        font-family: "Bangers", cursive;
+        letter-spacing: 1.5px;
+        font-size: 2.1rem;
+        margin: 0;
+        color: var(--accent);
+        text-shadow: 2px 2px 0 var(--ink);
+      }
+
+      .title-box p {
+        margin: 0;
+        font-size: 0.92rem;
+        color: #444;
+      }
+
+      .hud {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .pill {
+        background: #fff;
+        border: 3px solid var(--ink);
+        border-radius: 14px;
+        padding: 6px 14px;
+        font-weight: 700;
+        box-shadow: 3px 3px 0 var(--ink);
+        font-size: 0.95rem;
+      }
+
+      .pill span {
+        color: var(--accent);
+      }
+
+      #stage {
+        position: relative;
+        flex: 1;
+        width: 100%;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      .sun {
+        position: absolute;
+        top: 30px;
+        right: 10%;
+        width: 105px;
+        height: 105px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff 15%, #ffea00 75%);
+        box-shadow: 0 0 45px #ffea00;
+        pointer-events: none;
+      }
+
+      .cloud {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 50px;
+        animation: cloudDrift linear infinite;
+        pointer-events: none;
+      }
+      .cloud::before,
+      .cloud::after {
+        content: "";
+        position: absolute;
+        background: inherit;
+        border-radius: 50%;
+      }
+      .cloud::before {
+        width: 55%;
+        height: 145%;
+        top: -55%;
+        left: 16%;
+      }
+      .cloud::after {
+        width: 42%;
+        height: 115%;
+        top: -35%;
+        right: 16%;
+      }
+
+      @keyframes cloudDrift {
+        from {
+          transform: translateX(-220px);
+        }
+        to {
+          transform: translateX(110vw);
+        }
+      }
+
+      .mountains {
+        position: absolute;
+        bottom: 215px;
+        width: 100%;
+        height: 210px;
+        pointer-events: none;
+      }
+
+      #cast-prompt {
+        position: absolute;
+        top: 22px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 35;
+        background: var(--gold);
+        color: var(--ink);
+        font-family: "Bangers", cursive;
+        font-size: 1.7rem;
+        letter-spacing: 1.3px;
+        padding: 12px 30px;
+        border: 4px solid var(--ink);
+        border-radius: 18px;
+        box-shadow: 5px 5px 0 var(--ink);
+        cursor: pointer;
+        transition:
+          transform 0.1s,
+          box-shadow 0.1s;
+      }
+
+      #cast-prompt:hover {
+        transform: translateX(-50%) scale(1.04);
+      }
+
+      #cast-prompt:active {
+        transform: translateX(-50%) translate(3px, 3px);
+        box-shadow: 2px 2px 0 var(--ink);
+      }
+
+      #cast-prompt.disabled {
+        opacity: 0.55;
+        pointer-events: none;
+      }
+
+      #bubble {
+        position: absolute;
+        bottom: 405px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: min(90vw, 400px);
+        background: #fff;
+        border: 4px solid var(--ink);
+        border-radius: 22px;
+        padding: 14px 20px;
+        font-size: 1.05rem;
+        font-weight: 700;
+        text-align: center;
+        box-shadow: 6px 6px 0 var(--ink);
+        z-index: 28;
+        pointer-events: none;
+        transition: bottom 0.4s ease;
+      }
+
+      #bubble::after {
+        content: "";
+        position: absolute;
+        bottom: -18px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-width: 18px 14px 0;
+        border-style: solid;
+        border-color: var(--ink) transparent;
+      }
+
+      #boat-rig {
+        position: absolute;
+        bottom: 182px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 310px;
+        height: 215px;
+        z-index: 16;
+        transform-origin: center 75%;
+        animation: gentleBob 2.8s ease-in-out infinite;
+        transition: bottom 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        pointer-events: none;
+      }
+
+      @keyframes gentleBob {
+        0%,
+        100% {
+          transform: translateX(-50%) rotate(-2deg) translateY(0px);
+        }
+        50% {
+          transform: translateX(-50%) rotate(2deg) translateY(-6px);
+        }
+      }
+
+      .boat-jolt {
+        animation: joltAnim 0.4s ease-out !important;
+      }
+
+      @keyframes joltAnim {
+        0% {
+          transform: translateX(-50%) rotate(0deg) translateY(0);
+        }
+        30% {
+          transform: translateX(-50%) rotate(14deg) translateY(14px);
+        }
+        65% {
+          transform: translateX(-50%) rotate(-9deg) translateY(-5px);
+        }
+        100% {
+          transform: translateX(-50%) rotate(0deg) translateY(0);
+        }
+      }
+
+      .boat-sinking {
+        animation: whaleSink 2.2s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards !important;
+      }
+
+      @keyframes whaleSink {
+        0% {
+          transform: translateX(-50%) rotate(0deg) translateY(0);
+        }
+        25% {
+          transform: translateX(-50%) rotate(18deg) translateY(25px);
+        }
+        55% {
+          transform: translateX(-50%) rotate(-12deg) translateY(85px);
+        }
+        100% {
+          transform: translateX(-50%) rotate(28deg) translateY(270px);
+        }
+      }
+
+      #chuck {
+        position: absolute;
+        left: 38px;
+        bottom: 42px;
+        width: 115px;
+        height: 150px;
+        transform-origin: bottom center;
+        transition: transform 0.25s;
+      }
+
+      .chuck-cast-pose {
+        transform: rotate(-18deg);
+      }
+
+      #boat-haul {
+        position: absolute;
+        right: 32px;
+        bottom: 46px;
+        width: 135px;
+        height: 95px;
+        display: flex;
+        flex-wrap: wrap-reverse;
+        align-content: flex-start;
+        justify-content: center;
+        gap: 3px;
+        font-size: 1.85rem;
+      }
+
+      .haul-item {
+        animation: bounceIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .whale-giant {
+        font-size: 5.5rem !important;
+        line-height: 1;
+        margin-bottom: -10px;
+        filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35));
+      }
+
+      @keyframes bounceIn {
+        0% {
+          transform: translateY(-70px) scale(1.5) rotate(20deg);
+        }
+        100% {
+          transform: translateY(0) scale(1) rotate(0deg);
+        }
+      }
+
+      #line-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 18;
+      }
+
+      #flying-catch {
+        position: absolute;
+        font-size: 3.3rem;
+        transform: translate(-50%, -50%);
+        z-index: 19;
+        pointer-events: none;
+        filter: drop-shadow(2px 4px 0 rgba(0, 0, 0, 0.3));
+      }
+
+      .water {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 220px;
+        background: linear-gradient(
+          180deg,
+          var(--water-top) 0%,
+          var(--water-deep) 100%
+        );
+        border-top: 4px solid var(--ink);
+        z-index: 17;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .wave {
+        position: absolute;
+        top: -14px;
+        left: 0;
+        width: 200%;
+        height: 24px;
+        background-size: 120px 24px;
+        animation: waveSlide 2.6s linear infinite;
+      }
+
+      @keyframes waveSlide {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-120px);
+        }
+      }
+
+      .bg-fish {
+        position: absolute;
+        font-size: 2rem;
+        opacity: 0.75;
+        animation: swimAcross linear infinite;
+      }
+
+      @keyframes swimAcross {
+        0% {
+          left: -60px;
+          transform: scaleX(-1);
+        }
+        49% {
+          left: calc(100% + 60px);
+          transform: scaleX(-1);
+        }
+        50% {
+          left: calc(100% + 60px);
+          transform: scaleX(1);
+        }
+        100% {
+          left: -60px;
+          transform: scaleX(1);
+        }
+      }
+
+      .pop-fx {
+        position: absolute;
+        font-family: "Bangers", cursive;
+        font-size: 2.5rem;
+        color: #fff;
+        text-shadow: 3px 3px 0 var(--ink);
+        pointer-events: none;
+        z-index: 32;
+        animation: popFloat 1s ease-out forwards;
+      }
+
+      @keyframes popFloat {
+        0% {
+          transform: scale(0.4) translateY(0);
+          opacity: 1;
+        }
+        60% {
+          transform: scale(1.25) translateY(-35px);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1) translateY(-65px);
+          opacity: 0;
+        }
+      }
+
+      #gameover-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 48, 71, 0.88);
+        z-index: 100;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        animation: fadeIn 0.4s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .gameover-card {
+        background: #fffdf7;
+        border: 5px solid var(--ink);
+        border-radius: 26px;
+        padding: 32px 36px;
+        max-width: 480px;
+        width: 100%;
+        text-align: center;
+        box-shadow: 10px 10px 0 var(--ink);
+      }
+
+      .gameover-card .big-emoji {
+        font-size: 4.5rem;
+        margin-bottom: 8px;
+      }
+
+      .gameover-card h2 {
+        font-family: "Bangers", cursive;
+        font-size: 2.5rem;
+        letter-spacing: 1.5px;
+        color: var(--accent);
+        text-shadow: 2px 2px 0 var(--ink);
+        margin: 0 0 12px;
+      }
+
+      .gameover-card p {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin: 0 0 22px;
+        line-height: 1.4;
+      }
+
+      #btn-restart {
+        font-family: "Bangers", cursive;
+        font-size: 1.65rem;
+        letter-spacing: 1.2px;
+        background: var(--gold);
+        color: var(--ink);
+        border: 4px solid var(--ink);
+        border-radius: 16px;
+        padding: 12px 28px;
+        cursor: pointer;
+        box-shadow: 5px 5px 0 var(--ink);
+      }
+
+      #btn-restart:active {
+        transform: translate(3px, 3px);
+        box-shadow: 2px 2px 0 var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="title-box">
+        <h1>🎣 Chuck's Ridiculous Fishing Trip</h1>
+        <p>
+          Click anywhere on the lake to cast Chuck's line and see what comes up!
+        </p>
+      </div>
+      <div class="hud">
+        <div class="pill">🐟 Fish: <span id="stat-fish">0</span></div>
+        <div class="pill">🗑️ Junk: <span id="stat-junk">0</span></div>
+        <div class="pill">
+          ⚖️ Boat Load: <span id="stat-weight">Light</span>
+        </div>
+        <button
+          id="btn-sound"
+          class="pill"
+          style="cursor: pointer; background: #ffb703"
+        >
+          🔊 Sound: ON
+        </button>
+      </div>
+    </header>
+
+    <div id="stage">
+      <div class="sun"></div>
+      <div
+        class="cloud"
+        style="top: 35px; width: 135px; height: 42px; animation-duration: 38s"
+      ></div>
+      <div
+        class="cloud"
+        style="
+          top: 85px;
+          width: 175px;
+          height: 50px;
+          animation-duration: 54s;
+          animation-delay: -16s;
+        "
+      ></div>
+
+      <svg class="mountains" viewBox="0 0 1200 210" preserveAspectRatio="none">
+        <polygon points="0,210 200,55 410,210" fill="#6d597a" />
+        <polygon points="280,210 550,25 820,210" fill="#52796f" />
+        <polygon points="680,210 950,70 1200,210" fill="#354f52" />
+        <polygon
+          points="550,25 505,72 540,66 565,82 595,69"
+          fill="#ffffff"
+          opacity="0.85"
+        />
+      </svg>
+
+      <button id="cast-prompt">🎣 CLICK TO CAST LINE!</button>
+
+      <div id="bubble">
+        Click anywhere to cast! Today's the day I catch a real trophy fish!
+      </div>
+
+      <div id="boat-rig">
+        <div id="chuck">
+          <svg
+            viewBox="0 0 140 165"
+            width="100%"
+            height="100%"
+            style="overflow: visible"
+          >
+            <rect
+              x="34"
+              y="62"
+              width="58"
+              height="68"
+              rx="14"
+              fill="#e63946"
+              stroke="#1a1817"
+              stroke-width="3.5"
+            />
+            <line
+              x1="63"
+              y1="62"
+              x2="63"
+              y2="130"
+              stroke="#1a1817"
+              stroke-width="3"
+            />
+            <line
+              x1="34"
+              y1="92"
+              x2="92"
+              y2="92"
+              stroke="#1a1817"
+              stroke-width="2.5"
+            />
+
+            <circle
+              cx="64"
+              cy="38"
+              r="23"
+              fill="#ffcdb2"
+              stroke="#1a1817"
+              stroke-width="3.5"
+            />
+
+            <circle cx="57" cy="34" r="3.5" fill="#1a1817" />
+            <circle cx="73" cy="34" r="3.5" fill="#1a1817" />
+
+            <path
+              id="mouth"
+              d="M55,47 Q65,54 75,47"
+              stroke="#1a1817"
+              stroke-width="3.5"
+              fill="none"
+              stroke-linecap="round"
+            />
+
+            <path
+              d="M39 22 L89 22 L81 6 L47 6 Z"
+              fill="#ffb703"
+              stroke="#1a1817"
+              stroke-width="3.5"
+            />
+            <line
+              x1="29"
+              y1="22"
+              x2="99"
+              y2="22"
+              stroke="#1a1817"
+              stroke-width="5"
+              stroke-linecap="round"
+            />
+
+            <path
+              d="M82 74 L106 80"
+              stroke="#ffcdb2"
+              stroke-width="12"
+              stroke-linecap="round"
+            />
+            <path
+              d="M82 74 L106 80"
+              stroke="#1a1817"
+              stroke-width="3.5"
+              fill="none"
+              stroke-linecap="round"
+            />
+            <line
+              x1="98"
+              y1="84"
+              x2="128"
+              y2="22"
+              stroke="#5c3a18"
+              stroke-width="5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <div id="boat-haul"></div>
+
+        <svg
+          viewBox="0 0 310 95"
+          style="
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 95px;
+            z-index: 5;
+          "
+        >
+          <path
+            d="M12,22 L298,22 L265,84 Q155,95 45,84 Z"
+            fill="var(--boat-wood)"
+            stroke="#1a1817"
+            stroke-width="4"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M22,42 L288,42"
+            stroke="var(--boat-dark)"
+            stroke-width="3.5"
+          />
+          <rect
+            x="6"
+            y="14"
+            width="298"
+            height="12"
+            rx="6"
+            fill="var(--boat-trim)"
+            stroke="#1a1817"
+            stroke-width="4"
+          />
+        </svg>
+      </div>
+
+      <svg id="line-svg">
+        <path
+          id="fishing-line"
+          d=""
+          stroke="#1a1817"
+          stroke-width="3"
+          fill="none"
+          stroke-linecap="round"
+        />
+      </svg>
+      <div id="flying-catch"></div>
+
+      <div class="water">
+        <div class="wave"></div>
+        <div class="bg-fish" style="bottom: 95px; animation-duration: 14s">
+          🐟
+        </div>
+        <div
+          class="bg-fish"
+          style="bottom: 35px; animation-duration: 19s; animation-delay: -7s"
+        >
+          🐠
+        </div>
+      </div>
+    </div>
+
+    <div id="gameover-overlay">
+      <div class="gameover-card">
+        <div class="big-emoji">🐋💦</div>
+        <h2>No luck today, fish again tomorrow!</h2>
+        <p id="gameover-sub">
+          Chuck reeled an entire blue whale into a 10-foot rowboat. Physics won.
+        </p>
+        <button id="btn-restart">🌅 Try Again Tomorrow</button>
+      </div>
+    </div>
+
+    <script>
+      let soundOn = true;
+      let audioCtx = null;
+
+      function playSound(type) {
+        if (!soundOn) return;
+        if (!audioCtx)
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "cast") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.22);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === "splash") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(230, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.42);
+          gain.gain.setValueAtTime(0.26, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.42);
+          osc.start(now);
+          osc.stop(now + 0.42);
+        } else if (type === "catch") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.18);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        } else if (type === "sink") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 1.4);
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 1.4);
+          osc.start(now);
+          osc.stop(now + 1.4);
+        }
+      }
+
+      document.getElementById("btn-sound").addEventListener("click", (e) => {
+        e.stopPropagation();
+        soundOn = !soundOn;
+        e.target.textContent = soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+      });
+
+      const stage = document.getElementById("stage");
+      const castBtn = document.getElementById("cast-prompt");
+      const bubble = document.getElementById("bubble");
+      const boatRig = document.getElementById("boat-rig");
+      const chuck = document.getElementById("chuck");
+      const mouth = document.getElementById("mouth");
+      const boatHaul = document.getElementById("boat-haul");
+      const fishingLine = document.getElementById("fishing-line");
+      const flyingCatch = document.getElementById("flying-catch");
+      const overlay = document.getElementById("gameover-overlay");
+
+      let busy = false;
+      let castCount = 0;
+      let fishCount = 0;
+      let junkCount = 0;
+      let totalItems = 0;
+      let lineEnd = { x: 0, y: 0 };
+
+      const surprisePool = [
+        {
+          type: "fish",
+          emoji: "🐟",
+          quote: "A genuine trout! Wait—why is it giving me side-eye?",
+        },
+        {
+          type: "junk",
+          emoji: "👢",
+          quote: "A soggy left boot! Size 12. Smells like lake regrets.",
+        },
+        {
+          type: "fish",
+          emoji: "🐡",
+          quote: "Whoa, a pufferfish! Do NOT sit on that one.",
+        },
+        {
+          type: "junk",
+          emoji: "🛒",
+          quote:
+            "A rusty shopping cart! Great for hauling all my imaginary bass.",
+        },
+        {
+          type: "fish",
+          emoji: "🦀",
+          quote: "An angry crab! Keep your toes away from the bench!",
+        },
+        {
+          type: "junk",
+          emoji: "🚽",
+          quote: "A porcelain toilet?! Who goes fishing and brings plumbing?",
+        },
+        {
+          type: "fish",
+          emoji: "🐙",
+          quote: "An octopus! He already stole my spare sandwich.",
+        },
+        {
+          type: "junk",
+          emoji: "🛞",
+          quote: "A bald minivan tire! The boat is riding a little low now...",
+        },
+        {
+          type: "fish",
+          emoji: "🦞",
+          quote: "Fancy lobster! Looks like surf-and-turf tonight!",
+        },
+        {
+          type: "junk",
+          emoji: "🎸",
+          quote: "A waterlogged electric guitar! Totally still in tune.",
+        },
+      ];
+
+      function showPop(text, x, y) {
+        const el = document.createElement("div");
+        el.className = "pop-fx";
+        el.textContent = text;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        stage.appendChild(el);
+        setTimeout(() => el.remove(), 1000);
+      }
+
+      function getRodTip() {
+        const cRect = chuck.getBoundingClientRect();
+        const sRect = stage.getBoundingClientRect();
+        return {
+          x: cRect.left - sRect.left + 115,
+          y: cRect.top - sRect.top + 22,
+        };
+      }
+
+      function drawLine(sag = 25) {
+        const tip = getRodTip();
+        const midX = (tip.x + lineEnd.x) / 2;
+        const midY = Math.max(tip.y, lineEnd.y) + sag;
+        fishingLine.setAttribute(
+          "d",
+          `M ${tip.x} ${tip.y} Q ${midX} ${midY} ${lineEnd.x} ${lineEnd.y}`,
+        );
+        flyingCatch.style.left = `${lineEnd.x}px`;
+        flyingCatch.style.top = `${lineEnd.y}px`;
+      }
+
+      function updateBoatDepth() {
+        const sinkPx = Math.min(28, totalItems * 4);
+        boatRig.style.bottom = `${182 - sinkPx}px`;
+        bubble.style.bottom = `${405 - sinkPx}px`;
+
+        const weightEl = document.getElementById("stat-weight");
+        if (totalItems === 0) weightEl.textContent = "Light";
+        else if (totalItems < 3) weightEl.textContent = "Sketchy";
+        else weightEl.textContent = "Dangerously Low";
+      }
+
+      function startCast() {
+        if (busy) return;
+        busy = true;
+        castCount++;
+        castBtn.classList.add("disabled");
+        castBtn.textContent = "⏳ REELING IN...";
+
+        playSound("cast");
+        chuck.classList.add("chuck-cast-pose");
+        mouth.setAttribute("d", "M58,49 A6,6 0 1,0 70,49 A6,6 0 1,0 58,49");
+        bubble.textContent = "Here goes nothing! Come to papa!";
+
+        const start = getRodTip();
+        const targetX = Math.min(
+          stage.clientWidth - 70,
+          start.x + 170 + Math.random() * 190,
+        );
+        const targetY = stage.clientHeight - 110;
+        flyingCatch.textContent = "🪝";
+
+        let t = 0;
+        function castAnim() {
+          t += 0.06;
+          if (t <= 1) {
+            lineEnd.x = start.x + (targetX - start.x) * t;
+            lineEnd.y =
+              start.y + (targetY - start.y) * t - Math.sin(t * Math.PI) * 110;
+            drawLine(15);
+            requestAnimationFrame(castAnim);
+          } else {
+            chuck.classList.remove("chuck-cast-pose");
+            playSound("splash");
+            showPop("SPLASH! 💦", lineEnd.x - 35, lineEnd.y - 30);
+            bubble.textContent = "Wait for it... Something is nibbling!";
+
+            setTimeout(reelInSurprise, 1100);
+          }
+        }
+        castAnim();
+      }
+
+      function reelInSurprise() {
+        const whaleChance = castCount >= 3 ? (castCount - 2) * 0.28 : 0;
+        const isWhale = Math.random() < whaleChance;
+
+        const catchData = isWhale
+          ? {
+              type: "whale",
+              emoji: "🐋",
+              quote: "HOLD ON... WHY IS THE ENTIRE LAKE RISING?!",
+            }
+          : surprisePool[Math.floor(Math.random() * surprisePool.length)];
+
+        flyingCatch.textContent = catchData.emoji;
+        const boatCenter = boatRig.getBoundingClientRect();
+        const stageRect = stage.getBoundingClientRect();
+        const landing = {
+          x: boatCenter.left - stageRect.left + 215,
+          y: boatCenter.top - stageRect.top + 135,
+        };
+
+        const start = { ...lineEnd };
+        let t = 0;
+
+        function pullAnim() {
+          t += 0.055;
+          if (t <= 1) {
+            lineEnd.x = start.x + (landing.x - start.x) * t;
+            lineEnd.y =
+              start.y + (landing.y - start.y) * t - Math.sin(t * Math.PI) * 150;
+            drawLine(10);
+            requestAnimationFrame(pullAnim);
+          } else {
+            fishingLine.setAttribute("d", "");
+            flyingCatch.textContent = "";
+
+            if (catchData.type === "whale") {
+              handleWhaleDisaster();
+            } else {
+              landNormalCatch(catchData, landing);
+            }
+          }
+        }
+        pullAnim();
+      }
+
+      function landNormalCatch(item, landing) {
+        playSound("catch");
+        totalItems++;
+        if (item.type === "fish") {
+          fishCount++;
+          document.getElementById("stat-fish").textContent = fishCount;
+        } else {
+          junkCount++;
+          document.getElementById("stat-junk").textContent = junkCount;
+        }
+
+        if (boatHaul.children.length >= 8) {
+          boatHaul.removeChild(boatHaul.firstChild);
+        }
+        const span = document.createElement("span");
+        span.className = "haul-item";
+        span.textContent = item.emoji;
+        boatHaul.appendChild(span);
+
+        boatRig.classList.remove("boat-jolt");
+        void boatRig.offsetWidth;
+        boatRig.classList.add("boat-jolt");
+
+        updateBoatDepth();
+        showPop(`YOINK! ${item.emoji}`, landing.x - 30, landing.y - 45);
+        mouth.setAttribute("d", "M55,47 Q65,54 75,47");
+        bubble.textContent = item.quote;
+
+        busy = false;
+        castBtn.classList.remove("disabled");
+        castBtn.textContent = "🎣 CAST AGAIN!";
+      }
+
+      function handleWhaleDisaster() {
+        playSound("sink");
+
+        boatHaul.innerHTML = "";
+        const whaleEl = document.createElement("span");
+        whaleEl.className = "haul-item whale-giant";
+        whaleEl.textContent = "🐋";
+        boatHaul.appendChild(whaleEl);
+
+        mouth.setAttribute("d", "M57,51 A7,7 0 1,0 71,51 A7,7 0 1,0 57,51");
+        bubble.textContent = "UH OH. THAT IS NOT A TROUT. ABANDON SHIP!!";
+        showPop(
+          "WHALE ALERT!! 🐋🚨",
+          stage.clientWidth / 2 - 95,
+          stage.clientHeight - 330,
+        );
+
+        setTimeout(() => {
+          boatRig.classList.add("boat-sinking");
+          showPop(
+            "GLUG GLUG GLUG!! 💦",
+            stage.clientWidth / 2 - 85,
+            stage.clientHeight - 230,
+          );
+        }, 450);
+
+        setTimeout(() => {
+          document.getElementById("gameover-sub").textContent =
+            `After catching ${fishCount} fish and ${junkCount} pieces of lake junk, Chuck reeled a massive whale straight into his rowboat.`;
+          overlay.style.display = "flex";
+        }, 2400);
+      }
+
+      castBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        startCast();
+      });
+      stage.addEventListener("click", startCast);
+
+      document.getElementById("btn-restart").addEventListener("click", () => {
+        overlay.style.display = "none";
+        boatRig.classList.remove("boat-sinking", "boat-jolt");
+        boatHaul.innerHTML = "";
+        fishingLine.setAttribute("d", "");
+        flyingCatch.textContent = "";
+
+        busy = false;
+        castCount = 0;
+        fishCount = 0;
+        junkCount = 0;
+        totalItems = 0;
+
+        document.getElementById("stat-fish").textContent = "0";
+        document.getElementById("stat-junk").textContent = "0";
+        updateBoatDepth();
+
+        mouth.setAttribute("d", "M55,47 Q65,54 75,47");
+        bubble.textContent =
+          "Brand new day, brand new boat! Surely there are NO whales in this lake...";
+        castBtn.classList.remove("disabled");
+        castBtn.textContent = "🎣 CLICK TO CAST LINE!";
+      });
+    </script>
+  </body>
+</html>
